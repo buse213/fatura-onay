@@ -1,0 +1,16 @@
+{
+  "name": "fatura-onay",
+  "version": "1.0.0",
+  "description": "SAP CAP ile fatura onay uygulamasi",
+  "private": true,
+  "dependencies": {
+    "@sap/cds": "^9"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "^2"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch"
+  }
+}

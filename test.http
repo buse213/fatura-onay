@@ -1,0 +1,55 @@
+@host = http://127.0.0.1:4004/invoice
+
+### Faturaları listele (tedarikçiyle birlikte)
+GET {{host}}/Invoices?$expand=supplier
+
+### ---------- NORMAL FATURA (12.500 TL) ----------
+
+### 1) Onayla -> direkt Approved olur
+POST {{host}}/Invoices(a0000000-0000-0000-0000-000000000001)/InvoiceService.approve
+Authorization: Basic alice:
+Content-Type: application/json
+
+{}
+
+### ---------- BÜYÜK FATURA (78.000 TL) ----------
+
+### 2) alice onaylar -> SecondApproval olur
+POST {{host}}/Invoices(a0000000-0000-0000-0000-000000000002)/InvoiceService.approve
+Authorization: Basic alice:
+Content-Type: application/json
+
+{}
+
+### 3) alice tekrar onaylamaya çalışır -> 403 hata vermeli
+POST {{host}}/Invoices(a0000000-0000-0000-0000-000000000002)/InvoiceService.approve
+Authorization: Basic alice:
+Content-Type: application/json
+
+{}
+
+### 4) bob onaylar -> Approved olur
+POST {{host}}/Invoices(a0000000-0000-0000-0000-000000000002)/InvoiceService.approve
+Authorization: Basic bob:
+Content-Type: application/json
+
+{}
+
+### ---------- REDDETME (95.000 TL) ----------
+
+### 5) Gerekçesiz reddet -> 400 hata vermeli
+POST {{host}}/Invoices(a0000000-0000-0000-0000-000000000004)/InvoiceService.rejectInvoice
+Authorization: Basic alice:
+Content-Type: application/json
+
+{ "reason": "" }
+
+### 6) Gerekçeyle reddet -> Rejected olur
+POST {{host}}/Invoices(a0000000-0000-0000-0000-000000000004)/InvoiceService.rejectInvoice
+Authorization: Basic alice:
+Content-Type: application/json
+
+{ "reason": "Tutar sipariş ile uyuşmuyor" }
+
+### Onay geçmişi (kim, hangi seviyede, ne karar verdi)
+GET {{host}}/Approvals
