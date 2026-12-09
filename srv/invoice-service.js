@@ -50,7 +50,7 @@ module.exports = class InvoiceService extends cds.ApplicationService {
         return req.reject(400, 'Bu fatura zaten sonuçlanmış');
       }
 
-      return SELECT.one.from(Invoices, inv.ID);
+      return this.read(Invoices, inv.ID); // after READ (renk) de çalışsın
     });
 
     // ---------- REDDET ----------
@@ -70,8 +70,19 @@ module.exports = class InvoiceService extends cds.ApplicationService {
         approver: req.user.id
       });
       await UPDATE(Invoices, inv.ID).with({ status: 'Rejected' });
-      return SELECT.one.from(Invoices, inv.ID);
+      return this.read(Invoices, inv.ID); // after READ (renk) de çalışsın
     });
+
+    // Fiori'de durum rengi: 3 = yeşil, 2 = sarı, 1 = kırmızı, 0 = gri
+    const CRITICALITY = { Approved: 3, Pending: 2, SecondApproval: 2, Rejected: 1 };
+    this.after('READ', Invoices, (rows) => {
+      for (const r of [].concat(rows ?? [])) {
+        if (r?.status) r.statusCriticality = CRITICALITY[r.status] ?? 0;
+      }
+    });
+
+    // Faturalar silinemez (denetim izi kaybolmasın)
+    this.before('DELETE', Invoices, (req) => req.reject(403, 'Faturalar silinemez'));
 
     // Tutar pozitif olmalı
     this.before(['CREATE', 'UPDATE'], Invoices, (req) => {
