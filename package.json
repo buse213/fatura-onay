@@ -12,5 +12,29 @@
   "scripts": {
     "start": "cds-serve",
     "watch": "cds watch"
+  },
+  "cds": {
+    "requires": {
+      "auth": {
+        "kind": "mocked",
+        "users": {
+          "alice": {
+            "roles": [
+              "Manager"
+            ]
+          },
+          "bob": {
+            "roles": [
+              "Manager"
+            ]
+          },
+          "carol": {
+            "roles": [
+              "Staff"
+            ]
+          }
+        }
+      }
+    }
   }
 }

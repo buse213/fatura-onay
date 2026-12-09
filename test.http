@@ -1,7 +1,8 @@
 @host = http://127.0.0.1:4004/invoice
 
-### Faturaları listele (tedarikçiyle birlikte)
+### Faturaları listele (carol = Personel, sadece görebilir)
 GET {{host}}/Invoices?$expand=supplier
+Authorization: Basic carol:
 
 ### ---------- NORMAL FATURA (12.500 TL) ----------
 
@@ -53,3 +54,16 @@ Content-Type: application/json
 
 ### Onay geçmişi (kim, hangi seviyede, ne karar verdi)
 GET {{host}}/Approvals
+Authorization: Basic carol:
+
+### ---------- ROLLER ----------
+
+### 7) Giriş yapmadan listele -> 401 hata vermeli
+GET {{host}}/Invoices
+
+### 8) carol (Personel) onaylamaya çalışır -> 403 hata vermeli
+POST {{host}}/Invoices(a0000000-0000-0000-0000-000000000003)/InvoiceService.approve
+Authorization: Basic carol:
+Content-Type: application/json
+
+{}

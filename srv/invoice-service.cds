@@ -1,7 +1,13 @@
 using { invoice.approval as db } from '../db/schema';
 
-service InvoiceService @(path: '/invoice') {
+// Servise sadece giriş yapmış kullanıcılar erişebilir
+service InvoiceService @(path: '/invoice', requires: 'authenticated-user') {
 
+  // Personel (Staff) görür, Yönetici (Manager) görür + onaylar/reddeder
+  @(restrict: [
+    { grant: 'READ',                      to: ['Staff', 'Manager'] },
+    { grant: ['approve', 'rejectInvoice'], to: 'Manager' }
+  ])
   entity Invoices as projection on db.Invoices {
     *,
     virtual null as statusCriticality : Integer  // Fiori'de durum rengi
@@ -10,6 +16,9 @@ service InvoiceService @(path: '/invoice') {
     action rejectInvoice(reason : String) returns Invoices;
   };
 
-  @readonly entity Suppliers as projection on db.Suppliers;
-  @readonly entity Approvals as projection on db.Approvals;
+  @readonly @(requires: ['Staff', 'Manager'])
+  entity Suppliers as projection on db.Suppliers;
+
+  @readonly @(requires: ['Staff', 'Manager'])
+  entity Approvals as projection on db.Approvals;
 }

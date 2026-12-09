@@ -27,6 +27,6 @@ test.http                Örnek istekler (VS Code REST Client)
 - [x] Veri modeli ve servis
 - [x] Onayla / reddet action'ları
 - [x] 50.000 TL üstü faturalarda ikinci onay
-- [ ] Fiori Elements arayüzü
-- [ ] Roller (Personel / Yönetici)
+- [x] Fiori Elements arayüzü (liste + detay, Onayla/Reddet butonları)
+- [x] Roller (Personel / Yönetici, mocked auth)
 - [ ] UBL-TR XML'den fatura içe aktarma
