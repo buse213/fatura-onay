@@ -11,7 +11,8 @@
   },
   "scripts": {
     "start": "cds-serve",
-    "watch": "cds watch"
+    "watch": "cds watch",
+    "test": "node --test"
   },
   "cds": {
     "requires": {

@@ -29,6 +29,11 @@ annotate InvoiceService.Invoices actions {
   rejectInvoice(reason @title: 'Red Gerekçesi' @UI.MultiLineText);
 };
 
+// e-Fatura içe aktarma penceresindeki alan
+annotate InvoiceService.importUBL with (
+  xml @title: 'e-Fatura XML içeriği' @UI.MultiLineText
+);
+
 // "Sil" butonunu gizle
 annotate InvoiceService.Invoices with @Capabilities.DeleteRestrictions.Deletable: false;
 
@@ -46,6 +51,7 @@ annotate InvoiceService.Invoices with @(
 
   // Liste kolonları + tablo üstündeki butonlar
   UI.LineItem: [
+    { $Type: 'UI.DataFieldForAction', Action: 'InvoiceService.EntityContainer/importUBL', Label: 'e-Fatura İçe Aktar' },
     { $Type: 'UI.DataFieldForAction', Action: 'InvoiceService.approve',       Label: 'Onayla' },
     { $Type: 'UI.DataFieldForAction', Action: 'InvoiceService.rejectInvoice', Label: 'Reddet' },
     { Value: invoiceNo },

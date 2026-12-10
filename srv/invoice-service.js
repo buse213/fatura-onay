@@ -1,4 +1,5 @@
 const cds = require('@sap/cds');
+const { parseUBL } = require('./lib/ubl-parser');
 
 const SECOND_APPROVAL_LIMIT = 50000; // Bu tutarın üstü ikinci onaya düşer
 
@@ -79,6 +80,46 @@ module.exports = class InvoiceService extends cds.ApplicationService {
       for (const r of [].concat(rows ?? [])) {
         if (r?.status) r.statusCriticality = CRITICALITY[r.status] ?? 0;
       }
+    });
+
+    // ---------- e-FATURA (UBL-TR) İÇE AKTAR ----------
+    this.on('importUBL', async (req) => {
+      let data;
+      try {
+        data = parseUBL(req.data.xml);
+      } catch (e) {
+        return req.reject(400, `e-Fatura okunamadı: ${e.message}`);
+      }
+
+      const db = cds.entities('invoice.approval');
+
+      // Tedarikçi VKN/TCKN ile bulunur, yoksa oluşturulur
+      let supplier = await SELECT.one.from(db.Suppliers).where({ taxNumber: data.supplier.taxNumber });
+      if (!supplier) {
+        supplier = { ID: cds.utils.uuid(), ...data.supplier };
+        await INSERT.into(db.Suppliers).entries(supplier);
+      }
+
+      // Aynı fatura iki kez yüklenemez
+      const dup = await SELECT.one.from(db.Invoices)
+        .where({ invoiceNo: data.invoiceNo, supplier_ID: supplier.ID });
+      if (dup) return req.reject(409, `${data.invoiceNo} numaralı fatura zaten kayıtlı`);
+
+      const ID = cds.utils.uuid();
+      await INSERT.into(db.Invoices).entries({
+        ID,
+        invoiceNo: data.invoiceNo,
+        supplier_ID: supplier.ID,
+        issueDate: data.issueDate,
+        dueDate: data.dueDate,
+        amount: data.amount,
+        currency: data.currency,
+        description: data.description,
+        status: 'Pending'
+      });
+
+      req.info(`${data.invoiceNo} numaralı fatura içe aktarıldı`);
+      return this.read(Invoices, ID);
     });
 
     // Faturalar silinemez (denetim izi kaybolmasın)

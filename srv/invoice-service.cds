@@ -16,6 +16,10 @@ service InvoiceService @(path: '/invoice', requires: 'authenticated-user') {
     action rejectInvoice(reason : String) returns Invoices;
   };
 
+  // e-Fatura (UBL-TR) XML'inden fatura oluştur: Personel ve Yönetici yapabilir
+  @(requires: ['Staff', 'Manager'])
+  action importUBL(xml : LargeString) returns Invoices;
+
   @readonly @(requires: ['Staff', 'Manager'])
   entity Suppliers as projection on db.Suppliers;
 
